@@ -1,0 +1,10 @@
+{% load static %}
+
+<!-- Django сообщения для обработки -->
+{% if messages %}
+<div id="django-messages-data" style="display: none;">
+    {% for message in messages %}
+    <div data-message="{{ message }}" data-type="{{ message.tags }}"></div>
+    {% endfor %}
+</div>
+{% endif %}

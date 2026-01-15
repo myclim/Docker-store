@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="row m-4">
+        <!-- Левая колонка - Изображения -->
+        <div class="col-lg-6">
+            <!-- Главное изображение -->
+            <div class="card mb-3 border-0">
+                <div class="main-image-container text-center" style="max-height: 500px; overflow: hidden;">
+                    {% if product.images.exists %}
+                        <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner bg-light rounded">
+                                {% for image in product.images.all %}
+                                    {% if image.image %}
+                                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                            <img src="{{ image.image.url }}"
+                                                class="d-block w-100 main-image" 
+                                                alt="{{ product.name }}"
+                                                style="max-height: 500px; object-fit: contain;">
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            
+                            <!-- Кнопки переключения -->
+                            {% if product.images.all|length > 1 %}
+                                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Previous</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Next</span>
+                                </button>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Индикаторы -->
+                        {% if product.images.all|length > 1 %}
+                            <div class="carousel-indicators position-static mt-3">
+                                {% for image in product.images.all %}
+                                    {% if image.image %}
+                                        <button type="button" 
+                                                data-bs-target="#carouselExample" 
+                                                data-bs-slide-to="{{ forloop.counter0 }}"
+                                                class="{% if forloop.first %}active{% endif %}" 
+                                                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                                                aria-label="Slide {{ forloop.counter }}">
+                                            <img src="{{ image.image.url }}" 
+                                                alt="Миниатюра {{ forloop.counter }}"
+                                                style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
+                                        </button>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                    {% else %}
+                        <!-- Если нет изображений -->
+                        <div class="bg-light rounded p-1">
+                            <img src="{% static 'images/default/no-image.jpg' %}" 
+                                alt="Нет изображения" 
+                                class="img-fluid rounded main-image"
+                                style="max-height: 500px; object-fit: contain;">
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Бейджы -->
+                <div class="position-absolute top-0 start-0 m-3">
+                    {% if product.discount %}
+                        <span class="badge bg-danger fs-6">-{{ product.discount }}%</span>
+                    {% endif %}
+                    {% if not product.is_available %}
+                        <span class="badge bg-secondary fs-6">Нет в наличии</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - Информация о товаре -->
+        <div class="col-lg-6">
+            <!-- Заголовок и категория -->
+            <div class="mb-3">
+                <span class="badge bg-light text-dark mb-2">{{ product.category.name }}</span>
+                <h1 class="h2 fw-bold">{{ product.name }}</h1>
+                <div class="text-muted small">
+                    <i class="bi bi-person"></i> Продавец: {{ product.user.username }}
+                    <span class="ms-3">
+                        <i class="bi bi-box"></i> В наличии: {{ product.quantity }} шт.
+                    </span>
+                    <span class="ms-3">
+                        <i class="bi bi-calendar"></i> Добавлено: {{ product.created_at|date:"d.m.Y" }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Цена -->
+            <div class="mb-4">
+                {% if product.discount %}
+                    <div class="d-flex align-items-center">
+                        <span class="h3 fw-bold text-danger me-3">{{ product.get_price }} ₽</span>
+                        <span class="text-decoration-line-through text-muted">{{ product.price }} ₽</span>
+                        <span class="badge bg-danger ms-2">Экономия {{ product.get_discount_amount }} ₽</span>
+                    </div>
+                {% else %}
+                    <span class="h3 fw-bold">{{ product.price }} ₽</span>
+                {% endif %}
+            </div>
+
+            <!-- Кнопки действий -->
+            
+            <div class="d-flex gap-2 mb-4 align-items-center">
+                {% if product.is_available %}
+                    <!-- Управление количеством -->
+                    <div class="d-flex align-items-center me-3">
+                        <div class="input-group" style="width: 150px;">
+                            <div class="d-flex align-items-center">
+                                <button class="btn btn-outline-dark" type="button" id="decrease-btn">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <span class="mx-2 fw-bold" id="quantity-display">1</span>
+                                <button class="btn btn-outline-dark" type="button" id="increase-btn">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Кнопка добавления в корзину -->
+                    <button class="btn btn-primary btn-lg flex-grow-1 add-to-cart-btn" 
+                            data-product-id="{{ product.id }}">
+                        <i class="bi bi-cart-plus"></i> Добавить в корзину
+                    </button>
+                    
+                    <!-- Кнопка избранного -->
+                    <button class="btn btn-outline-danger btn-lg" onclick="addToFavorites('{{ product.slug }}')">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg w-100" disabled>
+                        <i class="bi bi-bell"></i> Уведомить о поступлении
+                    </button>
+                {% endif %}
+            </div>
+            
+            <!-- Описание товара -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-card-text"></i> Описание</h5>
+                </div>
+                <div class="card-body">
+                    {% if product.description %}
+                        <div class="product-description">
+                            {{ product.description|linebreaks }}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Описание отсутствует</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Характеристики -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Характеристики</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Категория</dt>
+                        <dd class="col-sm-8">{{ product.category.name }}</dd>
+                        
+                        <dt class="col-sm-4">Продавец</dt>
+                        <dd class="col-sm-8">{{ product.user.username }}</dd>
+                        
+                        <dt class="col-sm-4">Код товара</dt>
+                        <dd class="col-sm-8">#{{ product.id }}</dd>
+                        
+                        <dt class="col-sm-4">Состояние</dt>
+                        <dd class="col-sm-8">
+                            {% if product.is_active %}
+                                <span class="text-success">Активный</span>
+                            {% else %}
+                                <span class="text-danger">Неактивный</span>
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-4">Обновлено</dt>
+                        <dd class="col-sm-8">{{ product.updated_at|date:"d.m.Y H:i" }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Кнопки управления (для владельца) -->
+            {% if user.is_authenticated and user == product.user %}
+                <div class="mt-4 pt-3 border-top">
+                    <div class="btn-group w-100">
+                        <a href="{% url "product:update" product.slug %}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Редактировать
+                        </a>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+<!-- Модальное окно удаления -->
+{% if user.is_authenticated and user == product.user %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Подтверждение удаления</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Вы уверены, что хотите удалить товар "{{ product.name }}"?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form action="{% url "product:delete" product.slug %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Функция для получения CSRF токена из meta тега
+    function getCSRFToken() {
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        if (metaTag) {
+            return metaTag.getAttribute('content');
+        }
+        return null;
+    }
+    
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = `
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+        `;
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 3000);
+    }
+    
+    const quantityDisplay = document.getElementById('quantity-display');
+    const decreaseBtn = document.getElementById('decrease-btn');
+    const increaseBtn = document.getElementById('increase-btn');
+    
+    const maxQuantity = {{ product.quantity|default:99 }};
+    let currentQuantity = 1;
+    
+    if (decreaseBtn) {
+        decreaseBtn.addEventListener('click', function() {
+            if (currentQuantity > 1) {
+                currentQuantity--;
+                quantityDisplay.textContent = currentQuantity;
+            }
+        });
+    }
+    
+    if (increaseBtn) {
+        increaseBtn.addEventListener('click', function() {
+            if (currentQuantity < maxQuantity) {
+                currentQuantity++;
+                quantityDisplay.textContent = currentQuantity;
+            } else {
+                showNotification(`Максимальное количество: ${maxQuantity} шт.`, 'warning');
+            }
+        });
+    }
+    
+    const addToCartBtn = document.querySelector('.add-to-cart-btn');
+    if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            const quantity = currentQuantity;
+
+
+            const data = {
+                quantity: quantity
+            };
+            
+            fetch(`/cart/add/${productId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Server response:', data);
+                if (data.success) {
+                    showNotification(data.message || 'Товар добавлен в корзину!', 'success');
+                    
+                    // Обновляем счетчик корзины
+                    const cartCountElements = document.querySelectorAll('.cart-count');
+                    cartCountElements.forEach(element => {
+                        element.textContent = data.total_quantity || data.cart_count || 0;
+                    });
+                    
+                    // Сбрасываем количество обратно к 1
+                    currentQuantity = 1;
+                    quantityDisplay.textContent = currentQuantity;
+                } else {
+                    showNotification(data.error || 'Ошибка при добавлении в корзину', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Произошла ошибка при добавлении в корзину', 'error');
+            });
+        });
+    }
+});
+
+function addToFavorites(productSlug) {
+    function getCSRFToken() {
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        if (metaTag) {
+            return metaTag.getAttribute('content');
+        }
+        return null;
+    }
+    
+    fetch(`/favorites/add/${productSlug}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Товар добавлен в избранное!');
+        } else {
+            alert('Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}

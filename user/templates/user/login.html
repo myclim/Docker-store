@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user_login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Заголовок карточки с градиентом -->
+                <div class="card-header py-4 text-center" style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                ">
+                    <h3 class="mb-0 text-white fw-bold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Вход в систему
+                    </h3>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Форма -->
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Поле username -->
+                        <div class="mb-4">
+                            <label for="id_username" class="form-label fw-semibold mb-2">
+                                <i class="bi bi-person-fill me-1"></i>
+                                Имя пользователя
+                            </label>
+                            <div class="input-group input-group-lg border rounded-3 overflow-hidden">
+                                <span class="input-group-text bg-light border-0">
+                                    <i class="bi bi-person text-muted"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    name="username" 
+                                    id="id_username"
+                                    class="form-control border-0 shadow-none"
+                                    placeholder="Введите имя пользователя"
+                                    required
+                                >
+                            </div>
+                            {% if form.username.errors %}
+                                <div class="mt-2 text-danger small">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ form.username.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Поле password -->
+                        <div class="mb-4">
+                            <label for="id_password" class="form-label fw-semibold mb-2">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                Пароль
+                            </label>
+                            <div class="input-group input-group-lg border rounded-3 overflow-hidden">
+                                <span class="input-group-text bg-light border-0">
+                                    <i class="bi bi-key text-muted"></i>
+                                </span>
+                                <input 
+                                    type="password" 
+                                    name="password" 
+                                    id="id_password"
+                                    class="form-control border-0 shadow-none"
+                                    placeholder="Введите пароль"
+                                    required
+                                >
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="mt-2 text-danger small">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ form.password.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-semibold py-3 mb-4"
+                                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                       border: none;">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Войти
+                        </button>
+
+                        <!-- Разделитель -->
+                        <div class="position-relative text-center my-4">
+                            <hr class="w-100">
+                            <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted">
+                                или
+                            </span>
+                        </div>
+
+                        <!-- Ссылки -->
+                        <div class="text-center">
+                            <p class="mb-3">
+                                Нет аккаунта?
+                                <a href="{% url 'user:register' %}" class="text-decoration-none fw-semibold ms-1"
+                                   style="color: #667eea;">
+                                    Зарегистрироваться
+                                </a>
+                            </p>
+                            {% comment %} <p class="mb-0">
+                                <a href="{% url 'user:password_reset' %}" class="text-decoration-none text-muted">
+                                    <i class="bi bi-question-circle me-1"></i>
+                                    Забыли пароль?
+                                </a>
+                            </p> {% endcomment %}
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Футер карточки -->
+                <div class="card-footer py-3 text-center bg-light border-0">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Ваши данные защищены
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

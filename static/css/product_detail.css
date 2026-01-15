@@ -1,0 +1,20 @@
+.cart-page {
+  min-height: 70vh;
+}
+.cart-item {
+  transition: background-color 0.2s;
+}
+.cart-item:hover {
+  background-color: #f8f9fa;
+}
+.input-group .btn {
+  padding: 0.25rem 0.5rem;
+}
+.input-group input {
+  min-height: 38px;
+}
+@media (max-width: 768px) {
+  .cart-item > div {
+    margin-bottom: 10px;
+  }
+}

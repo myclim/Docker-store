@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <form method="POST" action="{% url 'product:create' %}" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <legend class="mb-4">Create Product</legend>
+            
+            <!-- Сообщения об ошибках/успехе -->
+            {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Основные поля продукта -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Product Information</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Поле Name -->
+                    <div class="mb-3">
+                        <label for="id_name" class="form-label">Product Name <span class="text-danger">*</span></label>
+                        <input type="text" id="id_name" name="name" 
+                               value="{{ form.name.value|default:'' }}" 
+                               class="form-control {% if form.name.errors %}is-invalid{% endif %}" 
+                               placeholder="Enter product name"
+                               required>
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.name.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Category -->
+                    <div class="mb-3">
+                        <label for="id_category" class="form-label">Category <span class="text-danger">*</span></label>
+                        <select id="id_category" name="category" 
+                                class="form-select {% if form.category.errors %}is-invalid{% endif %}" 
+                                required>
+                            <option value="">Select category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" 
+                                    {% if form.category.value == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.category.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.category.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Price -->
+                    <div class="mb-3">
+                        <label for="id_price" class="form-label">Price ($) <span class="text-danger">*</span></label>
+                        <input type="number" id="id_price" name="price" 
+                               value="{{ form.price.value|default:'' }}" 
+                               class="form-control {% if form.price.errors %}is-invalid{% endif %}" 
+                               placeholder="0.00" 
+                               step="0.01" 
+                               min="0" 
+                               required>
+                        {% if form.price.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.price.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Discount -->
+                    <div class="mb-3">
+                        <label for="id_discount" class="form-label">Discount (%)</label>
+                        <input type="number" id="id_discount" name="discount" 
+                               value="{{ form.discount.value|default:0 }}" 
+                               class="form-control {% if form.discount.errors %}is-invalid{% endif %}" 
+                               placeholder="0" 
+                               step="1" 
+                               min="0" 
+                               max="100">
+                        {% if form.discount.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.discount.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Quantity -->
+                    <div class="mb-3">
+                        <label for="id_quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                        <input type="number" id="id_quantity" name="quantity" 
+                               value="{{ form.quantity.value|default:1 }}" 
+                               class="form-control {% if form.quantity.errors %}is-invalid{% endif %}" 
+                               placeholder="0" 
+                               step="1" 
+                               min="0" 
+                               required>
+                        {% if form.quantity.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.quantity.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Description -->
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">Description</label>
+                        <textarea id="id_description" name="description" 
+                                  class="form-control {% if form.description.errors %}is-invalid{% endif %}" 
+                                  rows="4" 
+                                  placeholder="Enter product description">{{ form.description.value|default:'' }}</textarea>
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.description.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле is_active -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="id_is_active" name="is_active" 
+                                   {% if form.is_active.value or not form.is_active.value %}checked{% endif %}>
+                            <label class="form-check-label" for="id_is_active">
+                                Product is active
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Изображения -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Product Images</h5>
+                    <small class="text-muted">Upload up to 5 images</small>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="images-container">
+                        {% for i in "12345"|make_list %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <label class="form-label">Image {{ i }}</label>
+                                        <input type="file" 
+                                               name="image_{{ i }}" 
+                                               class="form-control form-control-sm image-input"
+                                               accept="image/*"
+                                               data-index="{{ i }}">
+                                    </div>
+                                    <div class="form-check">
+                                        <input type="radio" 
+                                               class="form-check-input main-image-radio" 
+                                               id="main_image_{{ i }}" 
+                                               name="main_image" 
+                                               value="{{ i }}"
+                                               {% if i == "1" %}checked{% endif %}>
+                                        <label class="form-check-label" for="main_image_{{ i }}">
+                                            Set as main image
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Кнопки -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Create Product</button>
+                <a href="{% url 'main' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+    
+    // Обработка выбора главного изображения
+    const mainImageRadios = document.querySelectorAll('.main-image-radio');
+    mainImageRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                // Можно добавить визуальное выделение выбранного изображения
+                console.log('Main image selected:', this.value);
+            }
+        });
+    });
+    
+    // Показываем превью изображений при выборе файлов
+    const imageInputs = document.querySelectorAll('.image-input');
+    imageInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const index = this.getAttribute('data-index');
+            const file = this.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Можно добавить превью изображения
+                    const card = input.closest('.card-body');
+                    let preview = card.querySelector('.image-preview');
+                    
+                    if (!preview) {
+                        preview = document.createElement('img');
+                        preview.className = 'image-preview mt-2';
+                        preview.style.maxWidth = '100%';
+                        preview.style.maxHeight = '100px';
+                        preview.style.objectFit = 'cover';
+                        card.insertBefore(preview, card.querySelector('.form-check'));
+                    }
+                    
+                    preview.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.image-preview {
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+</style>
+{% endblock %}
+

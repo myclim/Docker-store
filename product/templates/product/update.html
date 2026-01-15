@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <form method="POST" action="" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <legend class="mb-4">Edit Product</legend>
+            
+            <!-- Сообщения об ошибках/успехе -->
+            {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Основные поля продукта -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Product Information</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Поле Name -->
+                    <div class="mb-3">
+                        <label for="id_name" class="form-label">Product Name <span class="text-danger">*</span></label>
+                        <input type="text" id="id_name" name="name" 
+                               value="{{ form.name.value|default:'' }}" 
+                               class="form-control {% if form.name.errors %}is-invalid{% endif %}" 
+                               placeholder="Enter product name"
+                               required>
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.name.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Category -->
+                    <div class="mb-3">
+                        <label for="id_category" class="form-label">Category <span class="text-danger">*</span></label>
+                        <select id="id_category" name="category" 
+                                class="form-select {% if form.category.errors %}is-invalid{% endif %}" 
+                                required>
+                            <option value="">Select category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" 
+                                    {% if form.category.value == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.category.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.category.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Price -->
+                    <div class="mb-3">
+                        <label for="id_price" class="form-label">Price ($) <span class="text-danger">*</span></label>
+                        <input type="number" id="id_price" name="price" 
+                               value="{{ form.price.value|default:'' }}" 
+                               class="form-control {% if form.price.errors %}is-invalid{% endif %}" 
+                               placeholder="0.00" 
+                               step="0.01" 
+                               min="0" 
+                               required>
+                        {% if form.price.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.price.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Discount -->
+                    <div class="mb-3">
+                        <label for="id_discount" class="form-label">Discount (%)</label>
+                        <input type="number" id="id_discount" name="discount" 
+                               value="{{ form.discount.value|default:0 }}" 
+                               class="form-control {% if form.discount.errors %}is-invalid{% endif %}" 
+                               placeholder="0" 
+                               step="1" 
+                               min="0" 
+                               max="100">
+                        {% if form.discount.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.discount.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Quantity -->
+                    <div class="mb-3">
+                        <label for="id_quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                        <input type="number" id="id_quantity" name="quantity" 
+                               value="{{ form.quantity.value|default:1 }}" 
+                               class="form-control {% if form.quantity.errors %}is-invalid{% endif %}" 
+                               placeholder="0" 
+                               step="1" 
+                               min="0" 
+                               required>
+                        {% if form.quantity.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.quantity.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле Description -->
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">Description</label>
+                        <textarea id="id_description" name="description" 
+                                  class="form-control {% if form.description.errors %}is-invalid{% endif %}" 
+                                  rows="4" 
+                                  placeholder="Enter product description">{{ form.description.value|default:'' }}</textarea>
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.description.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Поле is_active -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="id_is_active" name="is_active" 
+                                   {% if form.is_active.value %}checked{% endif %}>
+                            <label class="form-check-label" for="id_is_active">
+                                Product is active
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Изображения -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Product Images</h5>
+                    <small class="text-muted">Max 5 images. Only one image can be main.</small>
+                </div>
+                <div class="card-body">
+                    {{ formset.management_form }}
+                    
+                    <div class="row" id="images-container">
+                        {% for form in formset %}
+                        <div class="col-md-4 mb-3 image-form-container">
+                            <div class="card h-100">
+                                <div class="card-body position-relative">
+                                    <!-- Чекбокс удаления -->
+                                    {% if form.instance.id %}
+                                    <div class="position-absolute top-0 end-0 p-2">
+                                        <div class="form-check">
+                                            {{ form.DELETE }}
+                                            <label class="form-check-label text-danger" for="{{ form.DELETE.id_for_label }}">
+                                                Delete
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Скрытые поля ID -->
+                                    {% for hidden in form.hidden_fields %}
+                                        {{ hidden }}
+                                    {% endfor %}
+                                    
+                                    <!-- Превью существующего изображения -->
+                                    {% if form.instance.image %}
+                                    <div class="mb-3 text-center">
+                                        <img src="{{ form.instance.image.url }}" 
+                                             class="img-thumbnail existing-image-preview" 
+                                             alt="Product Image"
+                                             style="max-height: 150px; object-fit: cover;">
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Поле загрузки изображения -->
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            {% if form.instance.id %}Replace Image{% else %}New Image{% endif %}
+                                        </label>
+                                        {{ form.image }}
+                                        {% if form.image.errors %}
+                                        <div class="text-danger small">
+                                            {{ form.image.errors|join:", " }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Чекбокс "Main image" -->
+                                    <div class="form-check mt-3">
+                                        {{ form.is_main }}
+                                        <label class="form-check-label" for="{{ form.is_main.id_for_label }}">
+                                            Main image
+                                        </label>
+                                        {% if form.is_main.errors %}
+                                        <div class="text-danger small">
+                                            {{ form.is_main.errors|join:", " }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Информация о главном изображении -->
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i> The main image will be displayed as the primary product image. 
+                        If multiple images are marked as main, only the first one will be saved.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Кнопки -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Update Product</button>
+                <a href="{% url 'product:detail' object.slug %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+    
+    // Обработка выбора главного изображения (только один чекбокс)
+    function handleMainImageSelection() {
+        const mainImageCheckboxes = document.querySelectorAll('input[name$="-is_main"]');
+        const checkedBoxes = Array.from(mainImageCheckboxes).filter(cb => cb.checked);
+        
+        // Если выбрано больше одного главного изображения, показываем предупреждение
+        if (checkedBoxes.length > 1) {
+            console.log('More than one main image selected. Only the first one will be saved.');
+        }
+    }
+    
+    // Слушаем изменения всех чекбоксов главного изображения
+    document.querySelectorAll('input[name$="-is_main"]').forEach(checkbox => {
+        checkbox.addEventListener('change', handleMainImageSelection);
+    });
+    
+    // Показываем превью для новых изображений при выборе файла
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const file = this.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                const cardBody = this.closest('.card-body');
+                
+                reader.onload = function(e) {
+                    // Ищем или создаем элемент превью
+                    let preview = cardBody.querySelector('.new-image-preview');
+                    if (!preview) {
+                        preview = document.createElement('img');
+                        preview.className = 'new-image-preview img-thumbnail mt-2';
+                        preview.style.maxHeight = '150px';
+                        preview.style.objectFit = 'cover';
+                        preview.style.width = '100%';
+                        
+                        // Вставляем перед полем загрузки файла
+                        const fileInput = cardBody.querySelector('input[type="file"]');
+                        fileInput.parentNode.insertBefore(preview, fileInput.nextSibling);
+                    }
+                    
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+    
+    // Валидация: проверяем, что хотя бы одно изображение не отмечено для удаления
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(event) {
+        const deleteCheckboxes = document.querySelectorAll('input[name$="-DELETE"]:checked');
+        const totalImageForms = document.querySelectorAll('.image-form-container').length;
+        
+        // Если все изображения отмечены для удаления
+        if (deleteCheckboxes.length === totalImageForms) {
+            event.preventDefault();
+            alert('Product must have at least one image. Please keep at least one image or add a new one.');
+            return false;
+        }
+        
+        // Проверяем, что загружено хотя бы одно изображение
+        const fileInputs = document.querySelectorAll('input[type="file"]');
+        let hasImage = false;
+        
+        // Проверяем существующие изображения (которые не удаляются)
+        const existingImagePreviews = document.querySelectorAll('.existing-image-preview');
+        existingImagePreviews.forEach(preview => {
+            const cardBody = preview.closest('.card-body');
+            const deleteCheckbox = cardBody.querySelector('input[name$="-DELETE"]');
+            if (!deleteCheckbox || !deleteCheckbox.checked) {
+                hasImage = true;
+            }
+        });
+        
+        // Проверяем новые загруженные изображения
+        if (!hasImage) {
+            fileInputs.forEach(input => {
+                if (input.files.length > 0) {
+                    hasImage = true;
+                }
+            });
+        }
+        
+        if (!hasImage) {
+            event.preventDefault();
+            alert('Please add at least one image for the product.');
+            return false;
+        }
+    });
+});
+</script>
+
+<style>
+.new-image-preview, .existing-image-preview {
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+
+.image-form-container {
+    transition: all 0.3s ease;
+}
+
+.image-form-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Стили для отмеченных на удаление изображений */
+input[name$="-DELETE"]:checked + label {
+    font-weight: bold;
+}
+
+input[name$="-DELETE"]:checked ~ .existing-image-preview {
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+</style>
+{% endblock %}
+

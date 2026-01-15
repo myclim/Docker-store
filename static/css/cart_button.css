@@ -1,0 +1,39 @@
+/* Стили для кнопки корзины */
+.btn-cart {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.btn-cart:hover {
+    background-color: #218838;
+    transform: scale(1.05);
+}
+
+.btn-cart:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+}
+
+.btn-cart.btn-success {
+    background-color: #198754;
+    animation: pulse 0.5s;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Спиннер */
+.btn-spinner {
+    color: white;
+}

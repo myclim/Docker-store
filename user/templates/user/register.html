@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user_register.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Заголовок -->
+                <div class="card-header py-4 text-center" style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                ">
+                    <h3 class="mb-0 text-white fw-bold">
+                        <i class="bi bi-person-plus-fill me-2"></i>
+                        Создание аккаунта
+                    </h3>
+                    <p class="mb-0 mt-2 text-white-50">Заполните все поля для регистрации</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Ошибки формы -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                                <div>
+                                    {% for error in form.non_field_errors %}
+                                        <p class="mb-0">{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row g-4">
+                            <!-- Логин -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           name="username" 
+                                           id="id_username"
+                                           class="form-control rounded-3 {% if form.username.errors %}is-invalid{% endif %}"
+                                           placeholder="Логин"
+                                           value="{{ form.username.value|default:'' }}"
+                                           required>
+                                    <label for="id_username" class="text-muted">
+                                        <i class="bi bi-person-badge me-1"></i>
+                                        Логин*
+                                    </label>
+                                    {% if form.username.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.username.errors }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Уникальное имя пользователя</small>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" 
+                                           name="email" 
+                                           id="id_email"
+                                           class="form-control rounded-3 {% if form.email.errors %}is-invalid{% endif %}"
+                                           placeholder="Email"
+                                           value="{{ form.email.value|default:'' }}"
+                                           required>
+                                    <label for="id_email" class="text-muted">
+                                        <i class="bi bi-envelope me-1"></i>
+                                        Email*
+                                    </label>
+                                    {% if form.email.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.email.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Имя -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           name="first_name" 
+                                           id="id_first_name"
+                                           class="form-control rounded-3 {% if form.first_name.errors %}is-invalid{% endif %}"
+                                           placeholder="Имя"
+                                           value="{{ form.first_name.value|default:'' }}">
+                                    <label for="id_first_name" class="text-muted">
+                                        <i class="bi bi-person me-1"></i>
+                                        Имя
+                                    </label>
+                                    {% if form.first_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.first_name.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Фамилия -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           name="last_name" 
+                                           id="id_last_name"
+                                           class="form-control rounded-3 {% if form.last_name.errors %}is-invalid{% endif %}"
+                                           placeholder="Фамилия"
+                                           value="{{ form.last_name.value|default:'' }}">
+                                    <label for="id_last_name" class="text-muted">
+                                        <i class="bi bi-person me-1"></i>
+                                        Фамилия
+                                    </label>
+                                    {% if form.last_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.last_name.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Телефон -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" 
+                                           name="phone" 
+                                           id="id_phone"
+                                           class="form-control rounded-3 {% if form.phone.errors %}is-invalid{% endif %}"
+                                           placeholder="Телефон"
+                                           value="{{ form.phone.value|default:'' }}">
+                                    <label for="id_phone" class="text-muted">
+                                        <i class="bi bi-phone me-1"></i>
+                                        Телефон
+                                    </label>
+                                    {% if form.phone.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.phone.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Аватар -->
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="id_image" class="form-label fw-semibold mb-2">
+                                        <i class="bi bi-image me-1"></i>
+                                        Аватар
+                                    </label>
+                                    <input type="file" 
+                                           name="image" 
+                                           id="id_image"
+                                           class="form-control rounded-3 {% if form.image.errors %}is-invalid{% endif %}"
+                                           accept="image/*">
+                                    {% if form.image.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.image.errors }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">JPG, PNG до 2MB</small>
+                                </div>
+                            </div>
+
+                            <!-- Пароль -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="password" 
+                                           name="password1" 
+                                           id="id_password1"
+                                           class="form-control rounded-3 {% if form.password1.errors %}is-invalid{% endif %}"
+                                           placeholder="Пароль"
+                                           required>
+                                    <label for="id_password1" class="text-muted">
+                                        <i class="bi bi-lock me-1"></i>
+                                        Пароль*
+                                    </label>
+                                    {% if form.password1.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.password1.errors }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Минимум 8 символов</small>
+                                </div>
+                            </div>
+
+                            <!-- Подтверждение пароля -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="password" 
+                                           name="password2" 
+                                           id="id_password2"
+                                           class="form-control rounded-3 {% if form.password2.errors %}is-invalid{% endif %}"
+                                           placeholder="Подтверждение пароля"
+                                           required>
+                                    <label for="id_password2" class="text-muted">
+                                        <i class="bi bi-lock-fill me-1"></i>
+                                        Подтверждение пароля*
+                                    </label>
+                                    {% if form.password2.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.password2.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Требования к паролю -->
+                        <div class="alert alert-info mt-4 rounded-3" role="alert">
+                            <h6 class="alert-heading mb-2">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Требования к паролю:
+                            </h6>
+                            <ul class="mb-0 ps-3 small">
+                                <li>Минимум 8 символов</li>
+                                <li>Не должен быть слишком простым</li>
+                                <li>Не должен состоять только из цифр</li>
+                            </ul>
+                        </div>
+
+                        <!-- Согласие -->
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                            <label class="form-check-label text-muted" for="agreeTerms">
+                                Я согласен с 
+                                <a href="#" class="text-decoration-none">условиями использования</a> 
+                                и 
+                                <a href="#" class="text-decoration-none">политикой конфиденциальности</a>
+                            </label>
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-grid gap-3 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-3 fw-semibold py-3"
+                                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                           border: none;">
+                                <i class="bi bi-person-plus me-2"></i>
+                                Зарегистрироваться
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="mb-0 text-muted">Уже есть аккаунт?</p>
+                                <a href="{% url 'user:login' %}" class="btn btn-outline-primary rounded-3 mt-2">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>
+                                    Войти в систему
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Футер -->
+                <div class="card-footer py-3 text-center bg-light border-0">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Регистрируясь, вы подтверждаете безопасность своих данных
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const imageInput = document.getElementById('id_image');
+    const imagePreview = document.createElement('img');
+    imagePreview.id = 'imagePreview';
+    imageInput.parentNode.appendChild(imagePreview);
+    
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                imagePreview.src = event.target.result;
+                imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+{% endblock %}

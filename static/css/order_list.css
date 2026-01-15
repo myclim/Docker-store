@@ -1,0 +1,43 @@
+    .border-dashed {
+        border: 2px dashed #dee2e6;
+        border-radius: 0.75rem;
+    }
+
+    .card {
+        border-radius: 0.75rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .table th {
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        vertical-align: middle;
+        padding: 1rem 0.75rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.03);
+    }
+
+    .badge {
+        padding: 0.4em 0.8em;
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .card {
+            border: none;
+            box-shadow: none;
+        }
+
+        .border-bottom:last-child {
+            border-bottom: none !important;
+        }
+    }

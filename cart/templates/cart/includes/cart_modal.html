@@ -1,0 +1,38 @@
+<!-- templates/cart/includes/cart_modal.html -->
+<div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-cart3 me-2"></i>
+                    Ваша корзина
+                    <span class="badge bg-primary ms-2 cart-badge">{{ total_quantity }}</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-modal-content">
+                    {% with cart_items=cart.get_items cart_total_price=cart_total_price cart_total_quantity=total_quantity %}
+                        {% include "cart/includes/cart_items.html" %}
+                    {% endwith %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" 
+                        class="btn btn-outline-danger" 
+                        id="clear-cart-modal">
+                    Очистить корзину
+                </button>
+                <a href="{% url 'main' %}" class="btn btn-primary">
+                    Продолжить покупки
+                </a>
+                {% if cart.get_items %}
+                <a href="{% url 'cart:detail' %}" class="btn btn-primary">
+                    Оформить заказ
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+

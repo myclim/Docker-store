@@ -1,0 +1,49 @@
+    .form-control {
+        border: 1px solid #dee2e6;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 0.25rem rgba(253, 160, 133, 0.25);
+        border-color: #fda085;
+        transform: translateY(-1px);
+    }
+
+    .form-floating>.form-control:focus~label {
+        color: #fda085;
+    }
+
+    .btn-warning:hover {
+        background: linear-gradient(135deg, #f4c152 0%, #fb8b6c 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(253, 160, 133, 0.3);
+    }
+
+    .btn-outline-secondary:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    /* Анимация аватара */
+    #avatarPreview {
+        transition: all 0.3s ease;
+    }
+
+    #avatarPreview:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }

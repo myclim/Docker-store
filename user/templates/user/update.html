@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user_update.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Заголовок -->
+                <div class="card-header py-4 text-center" style="
+                    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+                ">
+                    <h3 class="mb-0 text-dark fw-bold">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Редактирование профиля
+                    </h3>
+                    <p class="mb-0 mt-2 text-dark">Обновите информацию о себе</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Аватар пользователя -->
+                    <div class="text-center mb-5">
+                        <div class="position-relative d-inline-block">
+                            {% if user.image %}
+                                <img src="{{ user.image.url }}" 
+                                     alt="Аватар" 
+                                     id="avatarPreview"
+                                     class="rounded-circle shadow" 
+                                     style="width: 180px; height: 180px; object-fit: cover; border: 5px solid white;">
+                            {% else %}
+                                <div id="avatarPreview" 
+                                     class="rounded-circle shadow d-flex align-items-center justify-content-center bg-light" 
+                                     style="width: 180px; height: 180px; border: 5px solid white;">
+                                    <i class="bi bi-person-circle text-muted" style="font-size: 100px;"></i>
+                                </div>
+                            {% endif %}
+                            <div class="position-absolute bottom-0 end-0">
+                                <label for="id_image" class="btn btn-warning rounded-circle p-2 shadow" 
+                                       style="width: 45px; height: 45px; cursor: pointer;" 
+                                       title="Изменить фото">
+                                    <i class="bi bi-camera-fill fs-5"></i>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h5 class="mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                            <small class="text-muted">@{{ user.username }}</small>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Информация об ошибках -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                                    <div>
+                                        {% for error in form.non_field_errors %}
+                                            <p class="mb-0">{{ error }}</p>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-4">
+                            <!-- Имя -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           name="first_name" 
+                                           id="id_first_name"
+                                           class="form-control rounded-3 {% if form.first_name.errors %}is-invalid{% endif %}"
+                                           placeholder="Имя"
+                                           value="{{ form.first_name.value|default:user.first_name|default:'' }}">
+                                    <label for="id_first_name" class="text-muted">
+                                        <i class="bi bi-person me-1"></i>
+                                        Имя
+                                    </label>
+                                    {% if form.first_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.first_name.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Фамилия -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           name="last_name" 
+                                           id="id_last_name"
+                                           class="form-control rounded-3 {% if form.last_name.errors %}is-invalid{% endif %}"
+                                           placeholder="Фамилия"
+                                           value="{{ form.last_name.value|default:user.last_name|default:'' }}">
+                                    <label for="id_last_name" class="text-muted">
+                                        <i class="bi bi-person me-1"></i>
+                                        Фамилия
+                                    </label>
+                                    {% if form.last_name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.last_name.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" 
+                                           name="email" 
+                                           id="id_email"
+                                           class="form-control rounded-3 {% if form.email.errors %}is-invalid{% endif %}"
+                                           placeholder="Email"
+                                           value="{{ form.email.value|default:user.email|default:'' }}"
+                                           required>
+                                    <label for="id_email" class="text-muted">
+                                        <i class="bi bi-envelope me-1"></i>
+                                        Email *
+                                    </label>
+                                    {% if form.email.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.email.errors }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted mt-1 d-block">
+                                        Будет использоваться для уведомлений
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Телефон -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" 
+                                           name="phone" 
+                                           id="id_phone"
+                                           class="form-control rounded-3 {% if form.phone.errors %}is-invalid{% endif %}"
+                                           placeholder="Телефон"
+                                           value="{{ form.phone.value|default:user.phone|default:'' }}">
+                                    <label for="id_phone" class="text-muted">
+                                        <i class="bi bi-phone me-1"></i>
+                                        Телефон
+                                    </label>
+                                    {% if form.phone.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.phone.errors }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted mt-1 d-block">
+                                        Формат: +7 (XXX) XXX-XX-XX
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Файл аватара (скрытый) -->
+                            <div class="d-none">
+                                <input type="file" 
+                                       name="image" 
+                                       id="id_image"
+                                       class="form-control {% if form.image.errors %}is-invalid{% endif %}"
+                                       accept="image/*">
+                                {% if form.image.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.image.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Информация о пользователе -->
+                            <div class="col-12 mt-4">
+                                <div class="card bg-light border-0 rounded-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title mb-3">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            Системная информация
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p class="mb-2">
+                                                    <small class="text-muted">Имя пользователя:</small><br>
+                                                    <strong>@{{ user.username }}</strong>
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p class="mb-2">
+                                                    <small class="text-muted">Дата регистрации:</small><br>
+                                                    <strong>{{ user.date_joined|date:"d.m.Y" }}</strong>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-5 pt-4 border-top">
+                            <div class="mb-3 mb-md-0">
+                                <a href="{% url 'user:profile' %}" class="btn btn-outline-secondary rounded-3 px-4">
+                                    <i class="bi bi-arrow-left me-1"></i>
+                                    Назад к профилю
+                                </a>
+                            </div>
+                            
+                            <div class="d-flex gap-3">                                
+                                <button type="submit" class="btn btn-warning rounded-3 px-5 fw-semibold"
+                                        style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); border: none;">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Сохранить изменения
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно сброса -->
+<div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                    Сбросить изменения
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите сбросить все внесенные изменения?</p>
+                <p class="text-muted small">Все несохраненные данные будут потеряны.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary rounded-2" data-bs-dismiss="modal">
+                    Отмена
+                </button>
+                <button type="button" class="btn btn-danger rounded-2" onclick="resetForm()">
+                    Сбросить
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const imageInput = document.getElementById('id_image');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const cameraButton = document.querySelector('label[for="id_image"]');
+    
+    // Обработчик изменения файла
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Пожалуйста, выберите файл изображения');
+                this.value = '';
+                return;
+            }
+            
+            if (file.size > 2 * 1024 * 1024) { // 2MB
+                alert('Файл слишком большой. Максимальный размер: 2MB');
+                this.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                if (avatarPreview.tagName === 'IMG') {
+                    avatarPreview.src = event.target.result;
+                } else {
+                    // Если это div с иконкой, заменяем его на img
+                    const newImg = document.createElement('img');
+                    newImg.id = 'avatarPreview';
+                    newImg.src = event.target.result;
+                    newImg.className = 'rounded-circle shadow';
+                    newImg.style.cssText = 'width: 180px; height: 180px; object-fit: cover; border: 5px solid white;';
+                    avatarPreview.parentNode.replaceChild(newImg, avatarPreview);
+                }
+                
+                // Анимация
+                const element = document.getElementById('avatarPreview');
+                element.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    element.style.transform = 'scale(1)';
+                }, 300);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Валидация формы
+    const form = document.querySelector('form.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+    
+    // Валидация email при потере фокуса
+    const emailInput = document.getElementById('id_email');
+    emailInput.addEventListener('blur', function() {
+        const email = this.value;
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (email && !emailPattern.test(email)) {
+            this.classList.add('is-invalid');
+            if (!this.nextElementSibling.querySelector('.invalid-email-feedback')) {
+                const feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback d-block invalid-email-feedback';
+                feedback.textContent = 'Введите корректный email адрес';
+                this.nextElementSibling.appendChild(feedback);
+            }
+        } else {
+            this.classList.remove('is-invalid');
+            const feedback = this.nextElementSibling.querySelector('.invalid-email-feedback');
+            if (feedback) feedback.remove();
+        }
+    });
+});
+
+// Функция сброса формы
+function resetForm() {
+    const form = document.querySelector('form');
+    form.reset();
+    
+    // Закрыть модальное окно
+    const modal = bootstrap.Modal.getInstance(document.getElementById('resetModal'));
+    modal.hide();
+    
+    // Показать уведомление
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-info alert-dismissible fade show position-fixed top-0 end-0 m-3';
+    alert.style.zIndex = '1060';
+    alert.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <div>Форма сброшена к исходным значениям</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        alert.remove();
+    }, 3000);
+}
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+{% endblock %}

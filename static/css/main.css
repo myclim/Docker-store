@@ -1,0 +1,41 @@
+.hover-shadow {
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.hover-shadow:hover {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+/* Стили для кнопок сортировки */
+.btn-group .btn {
+    min-width: 120px;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .btn-group {
+        flex-wrap: wrap;
+    }
+    .btn-group .btn {
+        min-width: 100px;
+        margin-bottom: 5px;
+    }
+    
+    /* Меньший шрифт на мобильных */
+    .card-title {
+        font-size: 1rem;
+    }
+    
+    /* Компактное отображение цены */
+    .fs-5 {
+        font-size: 1.1rem !important;
+    }
+}
+
+/* Стили для картинок товаров */
+.card-img-top {
+    transition: transform 0.5s ease;
+}
+.card:hover .card-img-top {
+    transform: scale(1.05);
+}

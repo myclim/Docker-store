@@ -1,0 +1,40 @@
+    .card {
+        border-radius: 16px;
+        border: 1px solid #e9ecef;
+    }
+
+    .card-header {
+        border-radius: 16px 16px 0 0 !important;
+        border-bottom: 1px solid rgba(0, 0, 0, .05);
+    }
+
+    .table> :not(caption)>*>* {
+        padding: 1rem 0.5rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.03);
+    }
+
+    .badge {
+        padding: 0.5em 1em;
+    }
+
+    .sticky-top {
+        z-index: 1020;
+    }
+
+    .list-group-item {
+        border-color: rgba(0, 0, 0, .05);
+    }
+
+    @media (max-width: 768px) {
+        .sticky-top {
+            position: static !important;
+        }
+
+        .table-responsive {
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+        }
+    }
