@@ -36,6 +36,7 @@ class UserLoginView(LoginView):
     def form_valid(self, form):
         response = super().form_valid(form)
         cart = Cart(self.request)
+        cart._sync_with_session()
         messages.success(self.request, "Успешный вход")
         return response
 

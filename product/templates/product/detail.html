@@ -6,7 +6,7 @@
         <!-- Левая колонка - Изображения -->
         <div class="col-lg-6">
             <!-- Главное изображение -->
-            <div class="card mb-3 border-0">
+            <div class="card mb-3 border-0 bg-secondary">
                 <div class="main-image-container text-center" style="max-height: 500px; overflow: hidden;">
                     {% if product.images.exists %}
                         <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
@@ -135,9 +135,15 @@
                     </button>
                     
                     <!-- Кнопка избранного -->
+                    {% if user.is_authenticated %}
                     <button class="btn btn-outline-danger btn-lg" onclick="addToFavorites('{{ product.slug }}')">
                         <i class="bi bi-heart"></i>
                     </button>
+                    {% else %}
+                    <button class="btn btn-outline-dark btn-lg disabled" onclick="addToFavorites('{{ product.slug }}')">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                    {% endif %}
                 {% else %}
                     <button class="btn btn-secondary btn-lg w-100" disabled>
                         <i class="bi bi-bell"></i> Уведомить о поступлении
@@ -235,16 +241,13 @@
 
 {% block extra_js %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Функция для получения CSRF токена из meta тега
-    function getCSRFToken() {
-        const metaTag = document.querySelector('meta[name="csrf-token"]');
-        if (metaTag) {
-            return metaTag.getAttribute('content');
-        }
-        return null;
-    }
-    
+function getCSRFToken() {
+    const metaTag = document.querySelector('meta[name="csrf-token"]');
+    return metaTag ? metaTag.getAttribute('content') : null;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+
     function showNotification(message, type = 'info') {
         const notification = document.createElement('div');
         notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
@@ -259,32 +262,30 @@ document.addEventListener('DOMContentLoaded', function() {
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
         document.body.appendChild(notification);
-        
+
         setTimeout(() => {
-            if (notification.parentNode) {
-                notification.remove();
-            }
+            notification.remove();
         }, 3000);
     }
-    
+
     const quantityDisplay = document.getElementById('quantity-display');
     const decreaseBtn = document.getElementById('decrease-btn');
     const increaseBtn = document.getElementById('increase-btn');
-    
+
     const maxQuantity = {{ product.quantity|default:99 }};
     let currentQuantity = 1;
-    
+
     if (decreaseBtn) {
-        decreaseBtn.addEventListener('click', function() {
+        decreaseBtn.addEventListener('click', function () {
             if (currentQuantity > 1) {
                 currentQuantity--;
                 quantityDisplay.textContent = currentQuantity;
             }
         });
     }
-    
+
     if (increaseBtn) {
-        increaseBtn.addEventListener('click', function() {
+        increaseBtn.addEventListener('click', function () {
             if (currentQuantity < maxQuantity) {
                 currentQuantity++;
                 quantityDisplay.textContent = currentQuantity;
@@ -293,18 +294,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     const addToCartBtn = document.querySelector('.add-to-cart-btn');
     if (addToCartBtn) {
-        addToCartBtn.addEventListener('click', function() {
+        addToCartBtn.addEventListener('click', function () {
             const productId = this.dataset.productId;
-            const quantity = currentQuantity;
 
-
-            const data = {
-                quantity: quantity
-            };
-            
             fetch(`/cart/add/${productId}/`, {
                 method: 'POST',
                 headers: {
@@ -312,65 +307,28 @@ document.addEventListener('DOMContentLoaded', function() {
                     'X-CSRFToken': getCSRFToken(),
                     'X-Requested-With': 'XMLHttpRequest'
                 },
-                body: JSON.stringify(data)
+                body: JSON.stringify({ quantity: currentQuantity })
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                console.log('Server response:', data);
-                if (data.success) {
-                    showNotification(data.message || 'Товар добавлен в корзину!', 'success');
-                    
-                    // Обновляем счетчик корзины
-                    const cartCountElements = document.querySelectorAll('.cart-count');
-                    cartCountElements.forEach(element => {
-                        element.textContent = data.total_quantity || data.cart_count || 0;
-                    });
-                    
-                    // Сбрасываем количество обратно к 1
-                    currentQuantity = 1;
-                    quantityDisplay.textContent = currentQuantity;
-                } else {
-                    showNotification(data.error || 'Ошибка при добавлении в корзину', 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                showNotification('Произошла ошибка при добавлении в корзину', 'error');
-            });
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification(data.message || 'Товар добавлен в корзину!', 'success');
+
+                        document.querySelectorAll('.cart-count').forEach(el => {
+                            el.textContent = data.total_quantity || data.cart_count || 0;
+                        });
+
+                        currentQuantity = 1;
+                        quantityDisplay.textContent = currentQuantity;
+                    } else {
+                        showNotification(data.error || 'Ошибка при добавлении в корзину', 'error');
+                    }
+                })
+                .catch(() => {
+                    showNotification('Произошла ошибка при добавлении в корзину', 'error');
+                });
         });
     }
 });
-
-function addToFavorites(productSlug) {
-    function getCSRFToken() {
-        const metaTag = document.querySelector('meta[name="csrf-token"]');
-        if (metaTag) {
-            return metaTag.getAttribute('content');
-        }
-        return null;
-    }
-    
-    fetch(`/favorites/add/${productSlug}/`, {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': getCSRFToken(),
-            'Content-Type': 'application/json'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('Товар добавлен в избранное!');
-        } else {
-            alert('Ошибка: ' + (data.message || 'Неизвестная ошибка'));
-        }
-    })
-    .catch(error => console.error('Error:', error));
-}
 </script>
 {% endblock %}

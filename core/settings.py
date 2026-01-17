@@ -27,6 +27,8 @@ INSTALLED_APPS = [
     "user",
     "cart",
     "order",
+
+    "debug_toolbar",
 ]
 
 AUTH_USER_MODEL = 'user.User'
@@ -39,7 +41,21 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    "debug_toolbar.middleware.DebugToolbarMiddleware",
 ]
+
+INTERNAL_IPS = [
+    '127.0.0.1',
+]
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'dev-cache',
+    }
+}
+
 
 ROOT_URLCONF = 'core.urls'
 

@@ -5,7 +5,6 @@ from django.views import View
 from django.views.generic import ListView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils import timezone
-from django.db.models import F
 import uuid
 
 from product.models import Product
@@ -95,7 +94,7 @@ class OrderListView(LoginRequiredMixin, ListView):
             .prefetch_related("items")
         )
     
-    def get_context_data(self, **kwargs) -> dict[str, Any]:
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = 'Order - page'
         context['current_status'] = self.request.GET.get('status', '')
@@ -134,12 +133,10 @@ class OrderCancelView(LoginRequiredMixin, View):
                 )
                 return redirect('order:order_detail', pk=order.pk)
             
+            self._restore_stock(order)
             order.status = Order.Status.CANCELLED
             order.updated_at = timezone.now()
-            
-   
             order.save()
-            self._restore_stock(order)
                         
             return redirect('order:order_detail', pk=order.pk)
             
@@ -152,5 +149,7 @@ class OrderCancelView(LoginRequiredMixin, View):
         for item in order.items.all():
             product = item.product
             product.quantity += item.quantity
+            if product.quantity > 0:
+                product.is_active = True
             product.save()
     

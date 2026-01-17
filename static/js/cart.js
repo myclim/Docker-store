@@ -1,4 +1,3 @@
-// static/js/cart.js
 class CartModal {
     constructor() {
         this.modalElement = document.getElementById('cartModal');
@@ -14,7 +13,6 @@ class CartModal {
     }
 
     bindEvents() {
-        // Открытие корзины через Bootstrap Modal
         document.querySelectorAll('.open-cart').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -22,26 +20,22 @@ class CartModal {
             });
         });
 
-        // Обновление содержимого при открытии модального окна
         if (this.modalElement) {
             this.modalElement.addEventListener('show.bs.modal', () => {
                 this.loadCartContent();
             });
         }
 
-        // Делегирование событий внутри модального окна
         if (this.modalElement) {
             this.modalElement.addEventListener('click', (e) => {
                 const target = e.target;
                 
-                // Удаление товара
                 if (target.closest('.remove-item')) {
                     const productId = target.closest('.remove-item').dataset.productId;
                     this.removeItem(productId);
                     e.preventDefault();
                 }
                 
-                // Изменение количества
                 if (target.closest('.update-quantity')) {
                     const btn = target.closest('.update-quantity');
                     const productId = btn.dataset.productId;
@@ -50,7 +44,6 @@ class CartModal {
                     e.preventDefault();
                 }
                 
-                // Очистка корзины
                 if (target.closest('#clear-cart-modal')) {
                     this.clearCart();
                     e.preventDefault();
@@ -89,11 +82,8 @@ class CartModal {
             });
     }
     
-    // Глобальные обработчики для кнопок добавления в корзину
     bindGlobalEvents() {
-        // Делегирование событий на весь документ
         document.addEventListener('click', (e) => {
-            // Кнопки добавления в корзину (атрибут data-add-to-cart)
             const addToCartBtn = e.target.closest('[data-add-to-cart]');
             if (addToCartBtn) {
                 e.preventDefault();
@@ -102,7 +92,6 @@ class CartModal {
                 this.addToCart(productId, quantity, addToCartBtn);
             }
             
-            // Кнопки удаления товара вне модального окна
             const removeBtn = e.target.closest('[data-remove-from-cart]');
             if (removeBtn) {
                 e.preventDefault();
@@ -198,11 +187,7 @@ class CartModal {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Показываем сообщение об успешном обновлении
-                // if (window.showMessage && typeof window.showMessage === 'function') {
-                //     window.showMessage('Количество обновлено', 'success', 2000);
-                // }
-                
+
                 this.loadCartContent();
                 this.updateCartCount(data.total_quantity);
             } else {

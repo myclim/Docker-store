@@ -1,9 +1,14 @@
+from django.core.cache import cache
+
 from product.models import Category
 from cart.utils import Cart
 
 
 def categories_processor(request):
-    categories = Category.objects.all()
+    categories = cache.get('categories')
+    if not categories:
+        categories = Category.objects.all()
+        cache.set('categories', categories, 60*60)
     return {"categories": categories}
 
 

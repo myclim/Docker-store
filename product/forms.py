@@ -45,13 +45,3 @@ ProductImageFormSet = forms.inlineformset_factory(
     max_num=5,
 )
 
-
-
-class SearchForm(forms.Form):
-    q = forms.CharField(
-        required=False,
-        max_length=100,
-        label='',
-    )
-
-

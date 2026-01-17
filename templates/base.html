@@ -24,10 +24,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/messages.css' %}">
     
+    
     {% block extra_css %}{% endblock %}
     {% block head_scripts %}{% endblock %}
     
-    <!-- CSRF Token для JavaScript -->
     <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light"> <!-- Изменил bg-secondary на bg-light -->
@@ -58,6 +58,7 @@
     <!-- Ваши скрипты -->
     <script src="{% static 'js/messages.js' %}"></script>
     <script src="{% static 'js/cart.js' %}"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     
     {% block extra_js %}{% endblock %}
     {% block body_scripts %}{% endblock %}

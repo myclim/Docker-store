@@ -8,7 +8,6 @@ class Cart:
         
         if request.user.is_authenticated:
             self.backend = DBCartBackend(request.user)
-            self._sync_with_session()
         else:
             self.backend = SessionCartBackend(request.session)
     

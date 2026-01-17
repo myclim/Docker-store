@@ -33,7 +33,6 @@ class Product(models.Model):
         to=User, on_delete=models.CASCADE, related_name="products", verbose_name="User"
     )
 
-
     category = models.ForeignKey(
         to=Category,
         on_delete=models.CASCADE,
@@ -77,10 +76,10 @@ class Product(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
-        
+
         if self.quantity <= 0:
             self.is_active = False
-            
+
         super().save(*args, **kwargs)
 
     def clean(self):
@@ -131,7 +130,7 @@ class ProductImage(models.Model):
         return f"Изображение для {self.product.name}"
 
     def clean(self):
-        if not self.pk:  # Если это новый объект
+        if not self.pk:
             if self.product.images.count() >= 5:
                 raise ValidationError(
                     {"image": "Максимальное количество изображений - 5"}
@@ -153,17 +152,23 @@ class ProductImage(models.Model):
         super().save(*args, **kwargs)
 
 
+class FavoriteModel(models.Model):
+    user = models.ForeignKey(
+        to=User, on_delete=models.CASCADE, related_name="favorites", verbose_name="user"
+    )
+    product = models.ForeignKey(
+        to=Product,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+        verbose_name="favorite",
+    )
 
-# class FavoriteModel(models.Model):
-#     user = models.ForeignKey(to=User, on_delete=models.CASCADE, verbose_name='user')
-#     product = models.ForeignKey(to=Product, on_delete=models.CASCADE, verbose_name='favorite')
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"], name="unique_user_product_favorite"
+            )
+        ]
 
-#     class Meta:
-#         constraints = [
-#             models.UniqueConstraint(
-#                 fields=['user', 'product'],
-#                 name='unique_user_product_favorite'
-#             )
-#         ]
-#     def __str__(self):
-#         return f"{self.user.username} - {self.product.name}"
+    def __str__(self):
+        return f"{self.user.username} - {self.product.name}"

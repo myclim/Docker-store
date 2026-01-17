@@ -1,13 +1,16 @@
-from django.db import transaction
+from django.db import transaction, models
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import View, ListView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
+from django.db.models import Exists, OuterRef, Prefetch
+from django.middleware.csrf import get_token
 
 
-from product.forms import ProductForm, ProductImageForm, ProductImageFormSet, SearchForm
-from product.models import Category, Product, ProductImage
+from product.forms import ProductForm, ProductImageFormSet
+from product.models import Category, Product, ProductImage, FavoriteModel
 from product.search import search_products
 
 
@@ -18,7 +21,9 @@ class MainView(ListView):
     template_name = "product/main.html"
 
     def get_queryset(self):
+        # products = Product.objects.filter(is_active=True)
         products = Product.objects.filter(is_active=True)
+
 
         on_sale = self.request.GET.get("on_sale")
         order_by = self.request.GET.get("order_by")
@@ -37,6 +42,31 @@ class MainView(ListView):
         if order_by:
             products = products.order_by(order_by)
 
+
+        products = products.select_related('category')
+        products = products.prefetch_related(
+            Prefetch(
+                'images',
+                queryset=ProductImage.objects.filter(is_main=True),
+                to_attr='main_images'
+            )
+        )
+
+
+        if self.request.user.is_authenticated:
+            products = products.annotate(
+                is_favorite=Exists(
+                    FavoriteModel.objects.filter(
+                        user=self.request.user,
+                        product=OuterRef("pk"),
+                    )
+                )
+            )
+        else:
+            products = products.annotate(
+                is_favorite=models.Value(False, output_field=models.BooleanField())
+            )
+
         return products
 
     def get_context_data(self, **kwargs):
@@ -52,9 +82,11 @@ class MainView(ListView):
 
 class ProductDetailView(View):
     def get(self, request, slug):
-        product = Product.objects.select_related('category', 'user')\
-                                     .prefetch_related('images')\
-                                     .get(slug=slug, is_active=True)
+        product = (
+            Product.objects.select_related("category", "user")
+            .prefetch_related("images")
+            .get(slug=slug, is_active=True)
+        )
 
         context = {"product": product, "title": f"Page - {product.name}"}
         return render(request, "product/detail.html", context=context)
@@ -88,9 +120,7 @@ class ProductCreateView(LoginRequiredMixin, View):
                         is_main = str(i) == main_image_index
 
                         ProductImage.objects.create(
-                            product=product,
-                            image=image,
-                            is_main=is_main
+                            product=product, image=image, is_main=is_main
                         )
 
                 messages.success(request, "Товар успешно создан!")
@@ -98,7 +128,7 @@ class ProductCreateView(LoginRequiredMixin, View):
 
             except Exception as e:
                 messages.error(request, f"Ошибка при сохранении: {str(e)}")
-                if 'product' in locals():
+                if "product" in locals():
                     product.delete()
         else:
             messages.error(request, "Исправьте ошибки в форме")
@@ -109,7 +139,7 @@ class ProductCreateView(LoginRequiredMixin, View):
             "categories": Category.objects.all(),
         }
         return render(request, "product/create.html", context)
-    
+
 
 class ProductUpdateView(LoginRequiredMixin, UpdateView):
     model = Product
@@ -132,8 +162,7 @@ class ProductUpdateView(LoginRequiredMixin, UpdateView):
             )
         else:
             context["formset"] = ProductImageFormSet(instance=self.object)
-        
-        # Добавляем категории для отображения в селекте
+
         context["categories"] = Category.objects.all()
         return context
 
@@ -144,28 +173,22 @@ class ProductUpdateView(LoginRequiredMixin, UpdateView):
 
         if formset.is_valid():
             with transaction.atomic():
-                # Сохраняем продукт
                 self.object = form.save(commit=False)
                 self.object.user = self.request.user
                 self.object.save()
-                
-                # Сохраняем формсет
+
                 instances = formset.save(commit=False)
-                
-                # Проверяем, что только одно изображение помечено как главное
+
                 main_images = [img for img in instances if img.is_main]
                 if len(main_images) > 1:
-                    # Оставляем только первое как главное
                     for i, img in enumerate(main_images):
                         if i > 0:
                             img.is_main = False
-                
-                # Сохраняем все изображения
+
                 for instance in instances:
                     instance.product = self.object
                     instance.save()
-                
-                # Удаляем отмеченные изображения
+
                 for obj in formset.deleted_objects:
                     obj.delete()
 
@@ -177,49 +200,6 @@ class ProductUpdateView(LoginRequiredMixin, UpdateView):
     def form_invalid(self, form):
         messages.error(self.request, "Пожалуйста, исправьте ошибки в форме.")
         return super().form_invalid(form)
-
-# class ProductUpdateView(LoginRequiredMixin, UpdateView):
-#     model = Product
-#     form_class = ProductForm
-#     template_name = "product/update.html"
-
-#     def get_success_url(self):
-#         return reverse_lazy("product:detail", kwargs={"slug": self.object.slug})
-
-#     def get_queryset(self):
-#         """Ограничиваем queryset товарами текущего пользователя"""
-#         return Product.objects.filter(user=self.request.user)
-
-#     def get_context_data(self, **kwargs):
-#         """Добавляем формсет в контекст"""
-#         context = super().get_context_data(**kwargs)
-#         if self.request.POST:
-#             context["formset"] = ProductImageFormSet(
-#                 self.request.POST, self.request.FILES, instance=self.object
-#             )
-#         else:
-#             context["formset"] = ProductImageFormSet(instance=self.object)
-#         return context
-
-#     def form_valid(self, form):
-#         """Обработка валидных данных формы и формсета"""
-#         context = self.get_context_data()
-#         formset = context["formset"]
-
-#         if formset.is_valid():
-#             with transaction.atomic():
-#                 self.object = form.save()
-#                 formset.instance = self.object
-#                 formset.save()
-
-#             messages.success(self.request, "Товар успешно обновлен!")
-#             return redirect(self.get_success_url())
-#         else:
-#             return self.render_to_response(self.get_context_data(form=form))
-
-#     def form_invalid(self, form):
-#         messages.error(self.request, "Пожалуйста, исправьте ошибки в форме.")
-#         return super().form_invalid(form)
 
 
 class ProductDeleteView(LoginRequiredMixin, View):
@@ -240,3 +220,27 @@ class ProductDeleteView(LoginRequiredMixin, View):
     def post(self, request, slug):
         self.delete_product(slug=slug)
         return redirect("main")
+
+
+class FavoriteView(LoginRequiredMixin, View):
+    def post(self, request, product_id):
+        user = request.user
+        product = get_object_or_404(Product, id=product_id, is_active=True)
+        favorute, created = FavoriteModel.objects.get_or_create(user=user, product=product)
+        if not created:
+            favorute.delete()
+            is_favorite = False
+        else:
+            is_favorite = True
+
+        csrf_token = get_token(request)
+        button_html = f"""
+        <button class="btn btn-sm {'btn-danger' if is_favorite else 'btn-outline-danger'}"
+                hx-post="{request.path}"
+                hx-target="this"
+                hx-headers='{{"X-CSRFToken": "{csrf_token}"}}'
+                hx-swap="outerHTML">
+            <i class="bi {'bi-heart-fill' if is_favorite else 'bi-heart'}"></i>
+        </button>
+        """
+        return HttpResponse(button_html)
