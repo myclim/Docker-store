@@ -123,8 +123,8 @@ class ProductImage(models.Model):
     is_main = models.BooleanField(default=False, verbose_name="Main image")
 
     class Meta:
-        verbose_name = "Изображение товара"
-        verbose_name_plural = "Изображения товаров"
+        verbose_name = "Image"
+        verbose_name_plural = "Images"
 
     def __str__(self):
         return f"Изображение для {self.product.name}"

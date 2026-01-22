@@ -21,7 +21,6 @@ class MainView(ListView):
     template_name = "product/main.html"
 
     def get_queryset(self):
-        # products = Product.objects.filter(is_active=True)
         products = Product.objects.filter(is_active=True)
 
 
@@ -51,7 +50,6 @@ class MainView(ListView):
                 to_attr='main_images'
             )
         )
-
 
         if self.request.user.is_authenticated:
             products = products.annotate(

@@ -1,8 +1,10 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from abc import ABC, abstractmethod
 
 from product.models import Product
 from cart.models import Cart, CartItem
+from product.models import ProductImage
 
 
 class CartBackend(ABC):
@@ -63,10 +65,11 @@ class SessionCartBackend(CartBackend):
         if new_quantity <= 0:
             self.remove(product_pk)
             return None
-        
 
         self.cart[cart_key]["quantity"] = new_quantity
-        self.cart[cart_key]['product_cart_price'] = round(float(product.get_price * new_quantity), 2)
+        self.cart[cart_key]["product_cart_price"] = round(
+            float(product.get_price * new_quantity), 2
+        )
         self.save()
 
         return self.cart[cart_key]
@@ -88,7 +91,7 @@ class SessionCartBackend(CartBackend):
         return list(self.cart.values())
 
     def total_price(self):
-        return round(sum(item['product_cart_price'] for item in self.cart.values()), 2)
+        return round(sum(item["product_cart_price"] for item in self.cart.values()), 2)
 
 
 class DBCartBackend(CartBackend):
@@ -123,7 +126,9 @@ class DBCartBackend(CartBackend):
             "product_price": float(product.get_price),
             "product_name": product.name,
             "product_image": product_image.image.url if product_image else None,
-            'product_cart_price': round(float(float(product.get_price) * int(cart_item.quantity)), 2),
+            "product_cart_price": round(
+                float(float(product.get_price) * int(cart_item.quantity)), 2
+            ),
         }
 
     def remove(self, product_pk):
@@ -136,24 +141,37 @@ class DBCartBackend(CartBackend):
     def clear(self):
         CartItem.objects.filter(cart=self.cart).delete()
 
-    def get_items(self):
-        items = CartItem.objects.filter(cart=self.cart).select_related("product")
 
+    def get_items(self):
+        items = (
+            CartItem.objects.filter(cart=self.cart)
+            .select_related("product")
+            .prefetch_related(
+                Prefetch(
+                    'product__images',
+                    queryset=ProductImage.objects.filter(is_main=True),
+                    to_attr='prefetched_main_images'
+                )
+            )
+        )
+        
         cart_items = []
         for item in items:
-            item_image = item.product.main_image
-            cart_items.append(
-                {
-                    "product_pk": item.product.pk,
-                    "quantity": int(item.quantity),
-                    "product_price": float(item.product.get_price),
-                    "product_name": item.product.name,
-                    "product_image": item_image.image.url if item_image else None,
-                    'product_cart_price': float(item.product.get_price) * int(item.quantity)
-                }
-            )
+            main_image = None
+            if item.product.prefetched_main_images:
+                main_image = item.product.prefetched_main_images[0]
 
+            cart_items.append({
+                "product_pk": item.product.pk,
+                "quantity": int(item.quantity),
+                "product_price": float(item.product.get_price),
+                "product_name": item.product.name,
+                "product_image": main_image.image.url if main_image else None,
+                "product_cart_price": float(item.product.get_price) * int(item.quantity),
+            })
+        
         return cart_items
 
+
     def total_price(self):
-        return round(sum(item['product_cart_price'] for item in self.get_items()), 2)
+        return round(sum(item["product_cart_price"] for item in self.get_items()), 2)

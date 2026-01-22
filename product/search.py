@@ -34,5 +34,5 @@ def search_products(search_term):
         return queryset.none()
 
     results = queryset.filter(q_objects).distinct()
-    results = results.select_related("category").prefetch_related("images")
+    results = results.select_related("category")
     return results
